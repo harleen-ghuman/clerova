@@ -269,7 +269,7 @@ export function AuthPage({
         ? "Turn your property requests inbox into organized work, with replies ready for you to approve. 14 days free, and you can cancel anytime before it ends."
         : industry === "TRUCKING"
           ? "Turn your rate cons and broker emails into organized loads, with replies ready for you to approve. 14 days free, and you can cancel anytime before it ends."
-          : "Turn the emails in your inbox into organized work, with replies ready for you to approve. 14 days free, and you can cancel anytime before it ends.",
+          : "For property managers and trucking companies: turn the emails in your inbox into organized work, with replies ready for you to approve. You'll choose yours in the next step. 14 days free, and you can cancel anytime before it ends.",
       submit: "Create account",
     },
     "sign-in": {
