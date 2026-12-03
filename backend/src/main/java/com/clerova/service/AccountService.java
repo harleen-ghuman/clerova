@@ -16,6 +16,7 @@ import com.clerova.dto.UpdateAccountRequest;
 import com.clerova.repository.AppUserRepository;
 import com.clerova.repository.OrganizationRepository;
 import com.clerova.security.CurrentUserService;
+import com.clerova.signup.SignupService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -35,6 +36,7 @@ public class AccountService {
     private final int trialDays;
     private final int trialAiMonthlyLimit;
     private final boolean truckingEnabled;
+    private final SignupService signupService;
 
     public AccountService(
             CurrentUserService currentUserService,
@@ -44,8 +46,10 @@ public class AccountService {
             InboundAddressService inboundAddressService,
             @Value("${app.trial.days}") int trialDays,
             @Value("${app.trial.ai-monthly-limit}") int trialAiMonthlyLimit,
-            @Value("${app.trucking.enabled:false}") boolean truckingEnabled
+            @Value("${app.trucking.enabled:false}") boolean truckingEnabled,
+            SignupService signupService
     ) {
+        this.signupService = signupService;
         this.truckingEnabled = truckingEnabled;
         this.currentUserService = currentUserService;
         this.organizationRepository = organizationRepository;
@@ -116,7 +120,16 @@ public class AccountService {
         user.setOrganization(savedOrganization);
         user.setRole(UserRole.OWNER);
 
-        return toMeResponse(appUserRepository.save(user));
+        AppUser savedUser = appUserRepository.save(user);
+
+        // The source from the sign-up link, when the form didn't send one
+        String linkSource = signupService.workspaceCreated(savedUser.getId(), savedUser.getEmail(), savedOrganization);
+
+        if (savedOrganization.getReferralSource() == null && linkSource != null) {
+            savedOrganization.setReferralSource(linkSource);
+        }
+
+        return toMeResponse(savedUser);
     }
 
     @Transactional

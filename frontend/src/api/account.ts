@@ -5,6 +5,19 @@ export function getMe(): Promise<Me> {
   return apiRequest("/api/me");
 }
 
+/**
+ * Tells Clerova a new account exists, with the link it came from, before
+ * workspace setup, so the source isn't lost if they stop here. Safe to repeat.
+ */
+export function recordSignup(details: {
+  source: string | null;
+  industry: string | null;
+  country: string | null;
+  fullName: string | null;
+}): Promise<void> {
+  return apiRequest("/api/signups", { method: "POST", body: details });
+}
+
 export function completeOnboarding(
   details: OnboardingDetails
 ): Promise<Me> {

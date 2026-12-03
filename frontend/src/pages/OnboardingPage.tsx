@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
-import { completeOnboarding, getMe } from "../api/account";
+import { completeOnboarding, getMe, recordSignup } from "../api/account";
 import { ApiRequestError, errorMessage } from "../api/client";
-import { forgetChosenIndustry, getChosenIndustry, getReferralSource, looksCanadian } from "../auth/referral";
+import { forgetChosenIndustry, getChosenCountry, getChosenIndustry, getReferralSource, looksCanadian } from "../auth/referral";
 import type { Industry, Me } from "../types/Account";
 import { TRUCKING_ENABLED } from "../config";
 
@@ -32,6 +32,16 @@ export function OnboardingPage({
   onComplete,
   onSignOut,
 }: OnboardingPageProps) {
+  // Record the new account and where it came from before setup, in case they stop here
+  useEffect(() => {
+    recordSignup({
+      source: getReferralSource(),
+      industry: getChosenIndustry(),
+      country: getChosenCountry(),
+      fullName: suggestedName || null,
+    }).catch((err) => console.warn("Couldn't record the sign-up:", err));
+  }, [suggestedName]);
+
   // "website" only says they came through our site, so still ask
   const storedSource = getReferralSource();
   const trackedSource = storedSource === "website" ? null : storedSource;

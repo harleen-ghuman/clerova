@@ -88,6 +88,15 @@ export function getReferralSource(): string | null {
   }
 }
 
+/** "CA" when they came from a Canadian sign-up link, else null. */
+export function getChosenCountry(): "CA" | null {
+  try {
+    return localStorage.getItem(COUNTRY_KEY) === "CA" ? "CA" : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The plan picked on the website, if any. */
 export function getChosenPlan(): "STARTER" | "GROWTH" | null {
   try {
